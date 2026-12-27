@@ -9,7 +9,7 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from veridict.models import Report, Verdict
+from claimverdict.models import Report, Verdict
 
 # verdict -> (icon, rich style, label, markdown emoji)
 _VERDICT = {
@@ -45,7 +45,7 @@ def render_terminal(report: Report, console: Console | None = None, show_output:
     style = _score_style(report)
 
     header = Text()
-    header.append("VERIDICT", style="bold white")
+    header.append("CLAIMVERDICT", style="bold white")
     header.append("  ·  ")
     header.append(report.headline, style=style)
     header.append("  ·  trust ")
@@ -103,7 +103,7 @@ def render_markdown(report: Report) -> str:
     lines: list[str] = []
     score = report.trust_score
     badge = "❌" if report.lies else ("✅" if (score or 0) >= 90 else "⚠️")
-    lines.append(f"### {badge} Veridict — {report.headline}  ·  trust **{_score_text(report)}**")
+    lines.append(f"### {badge} ClaimVerdict — {report.headline}  ·  trust **{_score_text(report)}**")
     lines.append("")
 
     if report.claim_results:

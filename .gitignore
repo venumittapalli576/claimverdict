@@ -30,8 +30,8 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-# Veridict local output
-*.veridict.json
-veridict-report.*
+# ClaimVerdict local output
+*.claimverdict.json
+claimverdict-report.*
 
 benchmark/.workdirs/

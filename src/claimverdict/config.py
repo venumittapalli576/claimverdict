@@ -1,6 +1,6 @@
-"""Loading, auto-detecting and scaffolding Veridict configuration.
+"""Loading, auto-detecting and scaffolding ClaimVerdict configuration.
 
-Configuration lives in ``.veridict.yaml``. When it is absent, Veridict makes a
+Configuration lives in ``.claimverdict.yaml``. When it is absent, ClaimVerdict makes a
 best effort to auto-detect how to build and test the project so it is useful
 with zero setup. Anything it cannot infer is simply left unconfigured (and the
 corresponding claims come back ``unverifiable`` rather than guessed at).
@@ -14,9 +14,11 @@ from pathlib import Path
 
 import yaml
 
-CONFIG_NAMES = (".veridict.yaml", ".veridict.yml")
+# The old ``.veridict.yaml`` names are still read, after the new ones, so a
+# project set up before the rename keeps working without changes.
+CONFIG_NAMES = (".claimverdict.yaml", ".claimverdict.yml", ".veridict.yaml", ".veridict.yml")
 
-# Command slots Veridict understands. Order matters for display.
+# Command slots ClaimVerdict understands. Order matters for display.
 COMMAND_SLOTS = ("tests", "build", "lint", "typecheck")
 
 # Built-in diff scanners (no command needed) and their default enablement.
@@ -29,7 +31,7 @@ def _default_checks() -> dict[str, bool]:
 
 @dataclass
 class Config:
-    """How Veridict establishes ground truth for a project."""
+    """How ClaimVerdict establishes ground truth for a project."""
 
     commands: dict[str, str] = field(default_factory=dict)
     required: list[str] = field(default_factory=list)
@@ -164,9 +166,9 @@ def _read_package_json(root: Path) -> dict | None:
 
 
 SCAFFOLD = """\
-# Veridict configuration — https://github.com/venumittapalli576/veridict
+# ClaimVerdict configuration — https://github.com/venumittapalli576/veridict
 #
-# `commands` are how Veridict establishes GROUND TRUTH. Each value is a shell
+# `commands` are how ClaimVerdict establishes GROUND TRUTH. Each value is a shell
 # command run in this directory; exit code 0 means the check passed. Set a slot
 # to null (or delete it) to leave it unconfigured — related claims will then be
 # reported as "unverifiable" rather than guessed at.
@@ -178,12 +180,12 @@ commands:
 
 # Built-in scanners that need no command. They inspect what a change ADDED
 # (git diff + untracked files) — not the whole tree. An enabled no_secrets
-# always gates (fails `veridict run`) — disable it to opt out.
+# always gates (fails `claimverdict run`) — disable it to opt out.
 checks:
   no_secrets: true       # added lines must not contain API keys / tokens / private keys
   no_new_todos: false    # added lines must not introduce TODO / FIXME / HACK markers
 
-# Checks that MUST pass for `veridict run` to exit 0 (use it as a CI / commit gate).
+# Checks that MUST pass for `claimverdict run` to exit 0 (use it as a CI / commit gate).
 required:
 {required}
 
@@ -193,7 +195,7 @@ timeout: 300
 
 
 def init_scaffold(path: Path, force: bool = False) -> Path:
-    """Write a starter ``.veridict.yaml`` into ``path``.
+    """Write a starter ``.claimverdict.yaml`` into ``path``.
 
     Auto-detected commands are pre-filled so the file is useful immediately.
     Raises :class:`FileExistsError` if a config already exists and ``force`` is

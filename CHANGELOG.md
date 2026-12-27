@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+- **Renamed to ClaimVerdict.** The package, import name and command are now
+  `claimverdict` (was `veridict`), because the `veridict` name on PyPI belongs
+  to an unrelated project. The config file is now `.claimverdict.yaml`; an
+  existing `.veridict.yaml` is still read, after the new name. The GitHub
+  repository keeps its name, so `uses: venumittapalli576/veridict@v0` and
+  install-from-GitHub links are unchanged.
+
 ### Fixed
 - **Claim extractor: every listed file is checked.** "I added `a.py` and
   `b.py`" used to yield a claim about `a.py` only, so a missing `b.py` went

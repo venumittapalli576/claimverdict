@@ -2,8 +2,8 @@
 
 import sys
 
-from veridict.config import Config
-from veridict.engine import run_project, verify_transcript
+from claimverdict.config import Config
+from claimverdict.engine import run_project, verify_transcript
 
 PY = f'"{sys.executable}"'
 FAIL = f'{PY} -c "import sys; sys.exit(1)"'

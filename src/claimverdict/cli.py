@@ -1,4 +1,4 @@
-"""The ``veridict`` command-line interface."""
+"""The ``claimverdict`` command-line interface."""
 
 from __future__ import annotations
 
@@ -7,22 +7,22 @@ from pathlib import Path
 
 import typer
 
-from veridict import __version__
-from veridict.config import init_scaffold, load_config
-from veridict.engine import run_project, verify_transcript
-from veridict.models import Report
-from veridict.report import render_json, render_markdown, render_terminal
+from claimverdict import __version__
+from claimverdict.config import init_scaffold, load_config
+from claimverdict.engine import run_project, verify_transcript
+from claimverdict.models import Report
+from claimverdict.report import render_json, render_markdown, render_terminal
 
 app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
-    help="Veridict — independently verify what your AI coding agent claims it did.",
+    help="ClaimVerdict — independently verify what your AI coding agent claims it did.",
 )
 
 
 def _version_callback(value: bool) -> None:
     if value:
-        typer.echo(f"veridict {__version__}")
+        typer.echo(f"claimverdict {__version__}")
         raise typer.Exit()
 
 
@@ -74,7 +74,7 @@ def check(
 ) -> None:
     """Verify the claims in an AI agent's summary against reality.
 
-    Pipe an agent's final message in and Veridict will re-run the checks it
+    Pipe an agent's final message in and ClaimVerdict will re-run the checks it
     bragged about — catching "all tests pass" when they don't.
     """
     if transcript is not None:
@@ -109,7 +109,7 @@ def run(
 ) -> None:
     """Run every configured ground-truth check (a CI / pre-commit gate).
 
-    Reads ``.veridict.yaml`` if present, otherwise auto-detects how to test and
+    Reads ``.claimverdict.yaml`` if present, otherwise auto-detects how to test and
     build the project.
     """
     config, _ = load_config(path)
@@ -122,10 +122,10 @@ def run(
 
 @app.command()
 def init(
-    path: Path = typer.Option(Path("."), "--path", "-p", help="Where to write .veridict.yaml."),
+    path: Path = typer.Option(Path("."), "--path", "-p", help="Where to write .claimverdict.yaml."),
     force: bool = typer.Option(False, "--force", help="Overwrite an existing config."),
 ) -> None:
-    """Scaffold a ``.veridict.yaml`` (pre-filled with auto-detected commands)."""
+    """Scaffold a ``.claimverdict.yaml`` (pre-filled with auto-detected commands)."""
     try:
         target = init_scaffold(path, force=force)
     except FileExistsError as exc:
@@ -136,15 +136,15 @@ def init(
 
 @app.command()
 def version() -> None:
-    """Print the Veridict version."""
-    typer.echo(f"veridict {__version__}")
+    """Print the ClaimVerdict version."""
+    typer.echo(f"claimverdict {__version__}")
 
 
 def _enable_utf8_output() -> None:
     """Make stdout/stderr UTF-8.
 
     On Windows, redirected output defaults to cp1252, which cannot encode the
-    box-drawing and check glyphs Veridict prints — so without this the tool
+    box-drawing and check glyphs ClaimVerdict prints — so without this the tool
     crashes when its output is piped. Best-effort: a no-op where unsupported.
     """
     for stream in (sys.stdout, sys.stderr):

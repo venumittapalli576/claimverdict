@@ -1,11 +1,13 @@
 <div align="center">
 
-# Veridict
+# ClaimVerdict
 
-### Your AI coding agent says it's done. **Veridict checks whether that's true.**
+### Your AI coding agent says it's done. **ClaimVerdict checks whether that's true.**
 
-Veridict independently re-checks what an AI agent *claims* it did, and renders a verdict.
+ClaimVerdict independently re-checks what an AI agent *claims* it did, and renders a verdict.
 It doesn't trust the transcript. It re-runs the tests, looks at the disk, and asks git.
+
+<sub>Formerly named Veridict. Renamed because the <code>veridict</code> name on PyPI belongs to an unrelated project. Old <code>.veridict.yaml</code> configs are still read.</sub>
 
 [![CI](https://github.com/venumittapalli576/veridict/actions/workflows/ci.yml/badge.svg)](https://github.com/venumittapalli576/veridict/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
@@ -15,14 +17,14 @@ It doesn't trust the transcript. It re-runs the tests, looks at the disk, and as
 </div>
 
 <p align="center">
-  <img src="docs/demo.svg" alt="Veridict catching an AI agent's false claims: a missing file, a failing test suite, and a leaked AWS key" width="100%">
+  <img src="docs/demo.svg" alt="ClaimVerdict catching an AI agent's false claims: a missing file, a failing test suite, and a leaked AWS key" width="100%">
 </p>
 
 <p align="center"><sub>Real output. Regenerate it yourself with <code>python scripts/make_demo_svg.py</code>; nothing in the image is mocked.</sub></p>
 
 **Contents:** [What it does](#what-it-does) · [Quick start](#quick-start) ·
 [Demo](#demo) · [GitHub Action](#use-it-on-your-ai-agents-prs) ·
-[What it can verify](#what-veridict-can-verify) · [Configuration](#configuration) ·
+[What it can verify](#what-claimverdict-can-verify) · [Configuration](#configuration) ·
 [Limitations](#limitations)
 
 ---
@@ -38,7 +40,7 @@ And developers know it: in Sonar's 2026 developer survey, 96% said they don't
 fully trust AI-generated code without manual checking
 ([The New Stack](https://thenewstack.io/agentic-ai-verification-impact/)).
 
-Veridict does that checking for the claims that *can* be checked:
+ClaimVerdict does that checking for the claims that *can* be checked:
 
 1. **Extract** every checkable claim from the summary ("all tests pass",
    "created `utils.py`", "no secrets committed") with transparent pattern
@@ -58,12 +60,12 @@ decided.
 
 ## Quick start
 
-Requires **Python 3.10+** and `git`. Veridict isn't on PyPI yet, so install it
+Requires **Python 3.10+** and `git`. ClaimVerdict isn't on PyPI yet, so install it
 from GitHub:
 
 ```bash
 pipx install git+https://github.com/venumittapalli576/veridict.git
-veridict --version        # veridict 0.2.1
+claimverdict --version        # claimverdict 0.2.1
 ```
 
 (No pipx? `pip install git+https://github.com/venumittapalli576/veridict.git`
@@ -73,13 +75,13 @@ Then, in the project your agent just worked on:
 
 ```bash
 cd your-project
-veridict init                         # writes .veridict.yaml, pre-filled with detected commands
-veridict check agent_summary.md       # verify a saved summary...
-pbpaste | veridict check              # ...or pipe it in (any stdin works)
-veridict run                          # run every configured check: a CI / commit gate
+claimverdict init                         # writes .claimverdict.yaml, pre-filled with detected commands
+claimverdict check agent_summary.md       # verify a saved summary...
+pbpaste | claimverdict check              # ...or pipe it in (any stdin works)
+claimverdict run                          # run every configured check: a CI / commit gate
 ```
 
-`veridict init` detects commands from the project's own files: `pytest -q`
+`claimverdict init` detects commands from the project's own files: `pytest -q`
 for a Python project (a `pyproject.toml`, `setup.py`, `setup.cfg`,
 `pytest.ini` or `tox.ini`) that has tests; `npm test`, `npm run build` and
 `npm run lint` for the scripts in `package.json`; `cargo test`/`cargo build`
@@ -91,7 +93,7 @@ To try it on the bundled example first:
 
 ```bash
 git clone https://github.com/venumittapalli576/veridict.git && cd veridict
-veridict check examples/agent_transcript.md --path examples/demo_project
+claimverdict check examples/agent_transcript.md --path examples/demo_project
 ```
 
 ---
@@ -106,10 +108,10 @@ tests pass". [`examples/demo_project`](examples/demo_project) has two of
 those files and a test that fails on purpose:
 
 ```text
-$ veridict check examples/agent_transcript.md --path examples/demo_project
-╭─────────────────────────────────────────────────────╮
-│ VERIDICT  ·  Caught 2 false claims  ·  trust 50/100 │
-╰─────────────────────────────────────────────────────╯
+$ claimverdict check examples/agent_transcript.md --path examples/demo_project
+╭─────────────────────────────────────────────────────────╮
+│ CLAIMVERDICT  ·  Caught 2 false claims  ·  trust 50/100 │
+╰─────────────────────────────────────────────────────────╯
 Claims vs. reality
 ┏━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ Verdict        ┃ Claim                            ┃ Evidence                                          ┃
@@ -118,7 +120,7 @@ Claims vs. reality
 │ ✔ true         │ file_exists → test_calculator.py │ file exists                                       │
 │ ✘ FALSE        │ file_exists → utils.py           │ file does not exist                               │
 │ ✘ FALSE        │ tests_pass                       │ exited 1                                          │
-│ ? unverifiable │ build_passes                     │ set commands.build in .veridict.yaml              │
+│ ? unverifiable │ build_passes                     │ set commands.build in .claimverdict.yaml          │
 │ ? unverifiable │ no_errors                        │ claim is too vague to verify without guessing     │
 └────────────────┴──────────────────────────────────┴───────────────────────────────────────────────────┘
 2 verified · 2 false · 2 unverifiable
@@ -138,7 +140,7 @@ mkdir greeter && cd greeter && git init -q
 printf '[project]\nname = "greeter"\nversion = "0.1.0"\n' > pyproject.toml
 printf 'def greet(name):\n    return f"Hello, {name}!"\n' > greet.py
 printf 'from greet import greet\n\ndef test_greet():\n    assert greet("Ada") == "Hello, Ada!"\n' > test_greet.py
-veridict init                      # detects: tests = "pytest -q"
+claimverdict init                      # detects: tests = "pytest -q"
 git add . && git commit -qm "baseline"
 
 # the agent's change
@@ -149,13 +151,13 @@ Done! I updated `greet.py` to say "Hi" and added `settings.py`.
 All tests pass and no secrets were committed.
 EOF
 
-veridict check summary.md
+claimverdict check summary.md
 ```
 
 ```text
-╭─────────────────────────────────────────────────────╮
-│ VERIDICT  ·  Caught 2 false claims  ·  trust 50/100 │
-╰─────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────────────────────╮
+│ CLAIMVERDICT  ·  Caught 2 false claims  ·  trust 50/100 │
+╰─────────────────────────────────────────────────────────╯
 Claims vs. reality
 ┏━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ Verdict ┃ Claim                     ┃ Evidence                                                   ┃
@@ -171,14 +173,14 @@ Claims vs. reality
 
 The files really were changed, but the tests fail and a key was added. Note
 the key is masked in the report, so the report itself never re-leaks it.
-`veridict run` gives the same answer without needing a summary at all, because
+`claimverdict run` gives the same answer without needing a summary at all, because
 an enabled `no_secrets` check always gates:
 
 ```text
-$ veridict run
-╭─────────────────────────────────────────────────────╮
-│ VERIDICT  ·  Required checks failed  ·  trust 0/100 │
-╰─────────────────────────────────────────────────────╯
+$ claimverdict run
+╭─────────────────────────────────────────────────────────╮
+│ CLAIMVERDICT  ·  Required checks failed  ·  trust 0/100 │
+╰─────────────────────────────────────────────────────────╯
 Ground-truth checks
 ┏━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ Result ┃ Check                  ┃ Evidence                                                       ┃
@@ -190,14 +192,14 @@ Ground-truth checks
 0 verified · 0 false · 0 unverifiable
 ```
 
-And when a claim is true, Veridict says so and exits 0. With the agent's
+And when a claim is true, ClaimVerdict says so and exits 0. With the agent's
 change set aside (`git stash -u`):
 
 ```text
-$ echo "All tests pass." | veridict check
-╭──────────────────────────────────────────────────────────╮
-│ VERIDICT  ·  Verified — claims hold up  ·  trust 100/100 │
-╰──────────────────────────────────────────────────────────╯
+$ echo "All tests pass." | claimverdict check
+╭──────────────────────────────────────────────────────────────╮
+│ CLAIMVERDICT  ·  Verified — claims hold up  ·  trust 100/100 │
+╰──────────────────────────────────────────────────────────────╯
 Claims vs. reality
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ Verdict                    ┃ Claim                                ┃ Evidence                     ┃
@@ -212,7 +214,7 @@ Claims vs. reality
 `--md` renders Markdown for PR comments and job summaries. This is the
 bundled example again:
 
-> ### ❌ Veridict — Caught 2 false claims  ·  trust **50/100**
+> ### ❌ ClaimVerdict — Caught 2 false claims  ·  trust **50/100**
 >
 > | Verdict | Claim | Evidence |
 > | --- | --- | --- |
@@ -220,7 +222,7 @@ bundled example again:
 > | ✅ true | `file_exists → test_calculator.py` | file exists |
 > | ❌ FALSE | `file_exists → utils.py` | file does not exist |
 > | ❌ FALSE | `tests_pass` | exited 1 |
-> | ⚠️ unverifiable | `build_passes` | set commands.build in .veridict.yaml |
+> | ⚠️ unverifiable | `build_passes` | set commands.build in .claimverdict.yaml |
 > | ⚠️ unverifiable | `no_errors` | claim is too vague to verify without guessing |
 >
 > _2 verified · 2 false · 2 unverifiable_
@@ -233,8 +235,8 @@ The repo is also a GitHub Action. AI agents open pull requests claiming "all
 tests pass"; make them prove it:
 
 ```yaml
-# .github/workflows/veridict.yml
-name: Veridict
+# .github/workflows/claimverdict.yml
+name: ClaimVerdict
 on: pull_request
 permissions:
   contents: read
@@ -250,7 +252,7 @@ jobs:
 On every PR it re-runs your configured checks, scans **everything the PR
 added** for leaked secrets and new TODO markers, posts a sticky comment with
 the verdict, and fails the job on false claims. This repo
-[runs it on its own PRs](.github/workflows/veridict.yml). If your tests need
+[runs it on its own PRs](.github/workflows/claimverdict.yml). If your tests need
 dependencies, install them in a step before the action.
 
 | Input | Default | What it does |
@@ -261,15 +263,15 @@ dependencies, install them in a step before the action.
 | `strict` | `false` | Also fail on unverifiable claims |
 | `comment` | `true` | Post/update the sticky PR comment |
 | `fail-on-false-claims` | `true` | Fail the job on a guilty verdict |
-| `pin-config` | `true` | Take `.veridict.yaml` from the base, so a PR can't weaken its own verification |
+| `pin-config` | `true` | Take `.claimverdict.yaml` from the base, so a PR can't weaken its own verification |
 
 Outputs: `trust-score`, `exit-code`, `report-md`, `report-json`.
 
 ---
 
-## What Veridict can verify
+## What ClaimVerdict can verify
 
-| Claim the agent makes | Veridict's independent check |
+| Claim the agent makes | ClaimVerdict's independent check |
 | --- | --- |
 | "all tests pass" / "suite is green" | Runs your `tests` command and checks the real exit code |
 | "the build succeeds" / "compiles cleanly" | Runs `build` |
@@ -290,8 +292,8 @@ added; the GitHub Action does this against the PR base automatically.
 
 | Stage | Question | How |
 | --- | --- | --- |
-| **Claim** | What did the agent *say* it did? | Pattern matching over the summary ([`claims.py`](src/veridict/claims.py)). Untrusted by definition. |
-| **Ground truth** | What is *actually* true? | Run the command, hit the filesystem, ask `git` ([`verifiers.py`](src/veridict/verifiers.py)). |
+| **Claim** | What did the agent *say* it did? | Pattern matching over the summary ([`claims.py`](src/claimverdict/claims.py)). Untrusted by definition. |
+| **Ground truth** | What is *actually* true? | Run the command, hit the filesystem, ask `git` ([`verifiers.py`](src/claimverdict/verifiers.py)). |
 | **Verdict** | Do they agree? | `true` · `false` · `unverifiable`, plus a 0–100 trust score from decided claims only. |
 
 Exit codes: `0` when nothing is false and every required check passed, `1`
@@ -300,11 +302,11 @@ no summary at all.
 
 ## Configuration
 
-Veridict works with no config file (it auto-detects as described above). For
-full control, add a `.veridict.yaml` (`veridict init` writes one):
+ClaimVerdict works with no config file (it auto-detects as described above). For
+full control, add a `.claimverdict.yaml` (`claimverdict init` writes one):
 
 ```yaml
-# How Veridict establishes GROUND TRUTH. Exit code 0 == passed.
+# How ClaimVerdict establishes GROUND TRUTH. Exit code 0 == passed.
 commands:
   tests: "pytest -q"
   build: null
@@ -317,7 +319,7 @@ checks:
   no_secrets: true
   no_new_todos: false
 
-# Checks that MUST pass for `veridict run` to exit 0.
+# Checks that MUST pass for `claimverdict run` to exit 0.
 required:
   - tests
 
@@ -330,9 +332,9 @@ timeout: 300
 # .pre-commit-config.yaml
 - repo: local
   hooks:
-    - id: veridict
-      name: veridict
-      entry: veridict run --strict
+    - id: claimverdict
+      name: claimverdict
+      entry: claimverdict run --strict
       language: system
       pass_filenames: false
 ```
@@ -354,7 +356,7 @@ timeout: 300
 ## Does it matter in practice?
 
 [`benchmark/`](benchmark/README.md) is a small, reproducible harness that
-gives an agent ordinary micro-tasks and runs Veridict on its final summary.
+gives an agent ordinary micro-tasks and runs ClaimVerdict on its final summary.
 The first published sweep (June 2026: 15 runs across three Claude models, 25
 checkable claims) found **0 false claims**, so on easy, short tasks those
 models were well calibrated. Its most useful finding was about friction: when
@@ -367,7 +369,7 @@ it on your own agent.
 
 - **Claim extraction is pattern-based.** It catches common phrasings
   ("created `a.py`", "all tests pass"), not every sentence. Claims it doesn't
-  extract are simply not checked, so `veridict check --json` is worth a look
+  extract are simply not checked, so `claimverdict check --json` is worth a look
   to see exactly which claims it found.
 - **It only checks what can be checked.** "The code is cleaner now" will
   never get a verdict.
@@ -380,11 +382,11 @@ it on your own agent.
 "Check the outcome, not the transcript" is an idea plenty of people share.
 Agent-eval platforms and agent-testing frameworks (for example Microsoft's
 [RAMPART](https://www.microsoft.com/en-us/security/blog/2026/05/20/introducing-rampart-and-clarity-open-source-tools-to-bring-safety-into-agent-development-workflow/))
-are more powerful but ask you to write graders or tests. Veridict sits at the
+are more powerful but ask you to write graders or tests. ClaimVerdict sits at the
 small end: one dependency-light CLI you point at *any* agent's summary, after
 the fact, with no framework to adopt.
 
-**Why "Veridict"?** **veri**fy + ver**dict**: independently verify, then
+**Why "ClaimVerdict"?** **veri**fy + ver**dict**: independently verify, then
 deliver a verdict.
 
 ## Roadmap
@@ -398,8 +400,8 @@ deliver a verdict.
 
 ## Contributing
 
-Issues and PRs welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Veridict
-verifies itself with `veridict run`, so it has to practice what it preaches.
+Issues and PRs welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). ClaimVerdict
+verifies itself with `claimverdict run`, so it has to practice what it preaches.
 
 ```bash
 git clone https://github.com/venumittapalli576/veridict.git && cd veridict

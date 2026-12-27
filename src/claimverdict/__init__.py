@@ -1,10 +1,10 @@
-"""Veridict — independently verify what your AI coding agent claims it did.
+"""ClaimVerdict — independently verify what your AI coding agent claims it did.
 
-Veridict ignores what the transcript *says* and re-derives ground truth by
+ClaimVerdict ignores what the transcript *says* and re-derives ground truth by
 actually running the checks, then renders a verdict on each claim.
 """
 
-from veridict.models import (
+from claimverdict.models import (
     CheckResult,
     Claim,
     ClaimResult,

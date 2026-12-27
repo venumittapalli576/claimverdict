@@ -1,4 +1,4 @@
-# Veridict verifies itself. This is the config its own CI uses.
+# ClaimVerdict verifies itself. This is the config its own CI uses.
 commands:
   tests: "pytest -q"
   build: null

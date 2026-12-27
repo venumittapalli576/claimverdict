@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "veridict"
+name = "claimverdict"
 version = "0.2.1"
 description = "Independently verify what your AI coding agent claims it did — and render a verdict."
 readme = "README.md"
@@ -47,7 +47,7 @@ dev = [
 ]
 
 [project.scripts]
-veridict = "veridict.cli:main"
+claimverdict = "claimverdict.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/venumittapalli576/veridict"
@@ -55,7 +55,7 @@ Repository = "https://github.com/venumittapalli576/veridict"
 Issues = "https://github.com/venumittapalli576/veridict/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/veridict"]
+packages = ["src/claimverdict"]
 
 [tool.ruff]
 line-length = 120

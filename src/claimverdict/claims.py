@@ -7,14 +7,14 @@ than trying to understand arbitrary prose. Anything not matched here is simply
 not claimed, and therefore never produces a false sense of verification.
 
 For fully reliable input, an agent (or you) can also emit a structured config
-instead of relying on extraction — see ``veridict run`` and ``.veridict.yaml``.
+instead of relying on extraction — see ``claimverdict run`` and ``.claimverdict.yaml``.
 """
 
 from __future__ import annotations
 
 import re
 
-from veridict.models import Claim, ClaimType
+from claimverdict.models import Claim, ClaimType
 
 # A filename token: optional path segments + a stem + an *alphabetic* extension.
 # Requiring an alphabetic extension keeps version strings like "3.12" or "v0.1"

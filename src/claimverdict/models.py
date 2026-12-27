@@ -1,10 +1,10 @@
-"""Core data models shared across Veridict.
+"""Core data models shared across ClaimVerdict.
 
 The design separates three ideas deliberately:
 
 * A :class:`Claim` is *something an AI agent said it did* ("all tests pass",
   "created ``auth.py``"). Claims are untrusted by definition.
-* A :class:`CheckResult` / :class:`ClaimResult` is *ground truth* that Veridict
+* A :class:`CheckResult` / :class:`ClaimResult` is *ground truth* that ClaimVerdict
   established by actually doing the work (running the suite, hitting the disk).
 * A :class:`Verdict` is the reconciliation of the two: did reality back up the
   claim, contradict it, or was it impossible to check?
@@ -19,7 +19,7 @@ from typing import Any
 
 
 class ClaimType(str, Enum):
-    """The kinds of claims Veridict knows how to verify."""
+    """The kinds of claims ClaimVerdict knows how to verify."""
 
     TESTS_PASS = "tests_pass"
     BUILD_PASSES = "build_passes"
@@ -39,7 +39,7 @@ class Verdict(str, Enum):
 
     TRUE = "true"  # the agent told the truth
     FALSE = "false"  # the agent's claim is contradicted by reality
-    UNVERIFIABLE = "unverifiable"  # Veridict has no way to check this claim
+    UNVERIFIABLE = "unverifiable"  # ClaimVerdict has no way to check this claim
 
 
 @dataclass
@@ -59,7 +59,7 @@ class Claim:
 
 @dataclass
 class Evidence:
-    """How Veridict reached a conclusion, kept for the audit trail."""
+    """How ClaimVerdict reached a conclusion, kept for the audit trail."""
 
     method: str  # e.g. "ran `pytest -q`" or "checked filesystem"
     exit_code: int | None = None
@@ -72,7 +72,7 @@ class Evidence:
 
 @dataclass
 class ClaimResult:
-    """A claim plus the verdict Veridict reached on it."""
+    """A claim plus the verdict ClaimVerdict reached on it."""
 
     claim: Claim
     verdict: Verdict
@@ -85,7 +85,7 @@ class ClaimResult:
 
 @dataclass
 class CheckResult:
-    """The result of a configured ground-truth check (used by ``veridict run``)."""
+    """The result of a configured ground-truth check (used by ``claimverdict run``)."""
 
     name: str
     ok: bool
@@ -95,7 +95,7 @@ class CheckResult:
 
 @dataclass
 class Report:
-    """Everything Veridict learned during a run, ready to be rendered."""
+    """Everything ClaimVerdict learned during a run, ready to be rendered."""
 
     claim_results: list[ClaimResult] = field(default_factory=list)
     check_results: list[CheckResult] = field(default_factory=list)
@@ -129,7 +129,7 @@ class Report:
         """A 0–100 trust score, or ``None`` when there is nothing to score.
 
         Claims drive the score when present (this is the headline number for
-        ``veridict check``); otherwise configured checks do (for ``veridict
+        ``claimverdict check``); otherwise configured checks do (for ``claimverdict
         run``). Unverifiable claims are intentionally excluded — we score what
         we could actually prove, not what we couldn't.
         """
