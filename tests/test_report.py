@@ -1,6 +1,6 @@
 """Tests for report scoring and rendering."""
 
-from veridict.models import (
+from claimverdict.models import (
     Claim,
     ClaimResult,
     ClaimType,
@@ -8,7 +8,7 @@ from veridict.models import (
     Report,
     Verdict,
 )
-from veridict.report import render_json, render_markdown, render_terminal
+from claimverdict.report import render_json, render_markdown, render_terminal
 
 
 def _false_file_report():
@@ -27,7 +27,7 @@ def test_render_json_contains_verdict():
 
 def test_render_markdown_has_header_and_emoji():
     md = render_markdown(_false_file_report())
-    assert "Veridict" in md
+    assert "ClaimVerdict" in md
     assert "❌" in md
 
 

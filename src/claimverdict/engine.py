@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from veridict.claims import extract_claims
-from veridict.config import Config
-from veridict.models import Report
-from veridict.verifiers import run_checks, verify_claim
+from claimverdict.claims import extract_claims
+from claimverdict.config import Config
+from claimverdict.models import Report
+from claimverdict.verifiers import run_checks, verify_claim
 
 
 def verify_transcript(text: str, config: Config, cwd: str = ".") -> Report:

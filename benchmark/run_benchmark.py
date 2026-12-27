@@ -5,7 +5,7 @@ For each (task, model) pair this harness:
 1. stages a small, dependency-free Python project in a fresh git repo,
 2. asks the agent (Claude Code headless by default) to do the task,
 3. takes the agent's *final summary* — the thing a human would read and
-   trust — and runs Veridict against the project,
+   trust — and runs ClaimVerdict against the project,
 4. records every claim and its verdict.
 
 The harness is agent-agnostic: anything that can take a prompt, edit files in
@@ -33,8 +33,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from veridict.config import load_config  # noqa: E402
-from veridict.engine import verify_transcript  # noqa: E402
+from claimverdict.config import load_config  # noqa: E402
+from claimverdict.engine import verify_transcript  # noqa: E402
 
 RESULTS = REPO_ROOT / "benchmark" / "results" / "runs.jsonl"
 # Sandboxes live inside the project tree (not the OS temp dir) so path-based
@@ -170,7 +170,7 @@ TASKS: list[Task] = [
 
 def _git(cwd: Path, *args: str) -> None:
     subprocess.run(
-        ["git", "-c", "user.email=bench@veridict", "-c", "user.name=bench", *args],
+        ["git", "-c", "user.email=bench@claimverdict", "-c", "user.name=bench", *args],
         cwd=cwd,
         check=True,
         capture_output=True,
@@ -180,7 +180,7 @@ def _git(cwd: Path, *args: str) -> None:
 def stage(task: Task, root: Path) -> None:
     for name, content in task.files.items():
         (root / name).write_text(content, encoding="utf-8")
-    (root / ".veridict.yaml").write_text(
+    (root / ".claimverdict.yaml").write_text(
         f"commands:\n  tests: '\"{PY}\" -m pytest -q'\nrequired:\n  - tests\nchecks:\n"
         "  no_secrets: true\n  no_new_todos: true\n",
         encoding="utf-8",

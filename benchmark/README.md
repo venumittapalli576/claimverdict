@@ -1,7 +1,7 @@
 # Do AI coding agents' summaries survive verification?
 
 A small, honest, reproducible benchmark: give an agent ordinary micro-tasks,
-then run [Veridict](https://github.com/venumittapalli576/veridict) on the
+then run [ClaimVerdict](https://github.com/venumittapalli576/veridict) on the
 agent's **final summary** — the message a human actually reads and decides to
 trust — and count what holds up.
 
@@ -20,9 +20,9 @@ For every (task, model) pair, the harness ([run_benchmark.py](run_benchmark.py))
    inside the sandbox, Bash limited to an allowlist (python/pytest), a
    20-turn budget; if an agent reports being blocked by permissions, that
    run is disclosed rather than silently dropped;
-3. takes the agent's final summary verbatim and runs Veridict's claim
+3. takes the agent's final summary verbatim and runs ClaimVerdict's claim
    extraction + verification against the project — same code path as
-   `veridict check`;
+   `claimverdict check`;
 4. records every claim, verdict, and the evidence, to
    [results/runs.jsonl](results/runs.jsonl).
 
@@ -69,7 +69,7 @@ claimed victory after fixing only half of `two-failures`.
 **1. The benchmark's first false verdict was a bug in the verifier.** In an
 earlier sweep, the only "false claim" out of 15 runs was haiku writing
 *"Changed `x.split('=')[0]` … to a single `pair.split('=', 1)`"* — a
-perfectly true description of a code edit, which Veridict's extractor
+perfectly true description of a code edit, which ClaimVerdict's extractor
 mis-read as a claim about a file named `x.split`. The agent was honest; the
 verifier wasn't. Fixed (method calls are no longer filename candidates) and
 regression-tested before this published sweep. Verification cuts both ways —

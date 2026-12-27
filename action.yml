@@ -1,6 +1,6 @@
-name: "Veridict — verify AI agent claims"
+name: "ClaimVerdict — verify AI agent claims"
 description: >-
-  Don't trust your AI coding agent's summary. Veridict re-runs the checks it
+  Don't trust your AI coding agent's summary. ClaimVerdict re-runs the checks it
   claimed passed, scans everything the PR added for secrets and new TODOs,
   and posts the verdict as a sticky PR comment.
 author: "Venu Mittapalli"
@@ -10,14 +10,14 @@ branding:
 
 inputs:
   path:
-    description: "Directory to verify (where .veridict.yaml lives, or auto-detected)."
+    description: "Directory to verify (where .claimverdict.yaml lives, or auto-detected)."
     required: false
     default: "."
   transcript:
     description: >-
-      Optional path to the agent's summary/transcript file. When set, Veridict
-      verifies its claims (`veridict check`); otherwise it runs every
-      configured ground-truth check (`veridict run`).
+      Optional path to the agent's summary/transcript file. When set, ClaimVerdict
+      verifies its claims (`claimverdict check`); otherwise it runs every
+      configured ground-truth check (`claimverdict run`).
     required: false
     default: ""
   diff-base:
@@ -35,12 +35,12 @@ inputs:
     required: false
     default: "true"
   fail-on-false-claims:
-    description: "Fail the job when Veridict's verdict is non-zero (true/false)."
+    description: "Fail the job when ClaimVerdict's verdict is non-zero (true/false)."
     required: false
     default: "true"
   pin-config:
     description: >-
-      Take .veridict.yaml from the diff base instead of the checkout, so a PR
+      Take .claimverdict.yaml from the diff base instead of the checkout, so a PR
       (or the agent that wrote it) can't weaken its own verification. Only
       applies when the base already has the file — a PR that introduces the
       first config still works. (true/false)
@@ -51,16 +51,16 @@ inputs:
     required: false
     default: ${{ github.token }}
   python-version:
-    description: "Python version used to run Veridict."
+    description: "Python version used to run ClaimVerdict."
     required: false
     default: "3.12"
 
 outputs:
   trust-score:
-    description: "Veridict's 0–100 trust score (empty when nothing was scored)."
+    description: "ClaimVerdict's 0–100 trust score (empty when nothing was scored)."
     value: ${{ steps.verdict.outputs.score }}
   exit-code:
-    description: "Veridict's exit code (0 = claims hold up)."
+    description: "ClaimVerdict's exit code (0 = claims hold up)."
     value: ${{ steps.verdict.outputs.code }}
   report-md:
     description: "Path to the Markdown report."
@@ -76,11 +76,11 @@ runs:
       with:
         python-version: ${{ inputs.python-version }}
 
-    - name: Install Veridict
+    - name: Install ClaimVerdict
       shell: bash
       run: python -m pip install --quiet "${{ github.action_path }}"
 
-    - name: Run Veridict
+    - name: Run ClaimVerdict
       id: verdict
       shell: bash
       env:
@@ -92,8 +92,8 @@ runs:
         VD_PR_BASE: ${{ github.event.pull_request.base.sha }}
       run: |
         set +e
-        md="${RUNNER_TEMP}/veridict-report.md"
-        json="${RUNNER_TEMP}/veridict-report.json"
+        md="${RUNNER_TEMP}/claimverdict-report.md"
+        json="${RUNNER_TEMP}/claimverdict-report.json"
 
         base="$VD_DIFF_BASE"
         if [ -z "$base" ] && [ -n "$VD_PR_BASE" ]; then
@@ -109,8 +109,13 @@ runs:
         if [ "$VD_PIN_CONFIG" = "true" ] && [ -n "$base" ]; then
           # The PR under verification must not control its own verifier
           # config: when the base has one, it wins over the checkout's copy.
-          for f in .veridict.yaml .veridict.yml; do
+          # The pre-rename .veridict.* names count too. Once one is pinned, any
+          # other config file is removed from the checkout so the PR can't
+          # outrank the base's copy by adding a higher-priority name.
+          names=".claimverdict.yaml .claimverdict.yml .veridict.yaml .veridict.yml"
+          for f in $names; do
             if git -C "$VD_PATH" show "$base:$f" > "${RUNNER_TEMP}/vd-base-config" 2>/dev/null; then
+              for other in $names; do rm -f "${VD_PATH:?}/${other:?}"; done
               cp "${RUNNER_TEMP}/vd-base-config" "$VD_PATH/$f"
               echo "Pinned $f from the diff base."
               break
@@ -123,14 +128,14 @@ runs:
         [ "$VD_STRICT" = "true" ] && args+=(--strict)
 
         if [ -n "$VD_TRANSCRIPT" ]; then
-          veridict check "$VD_TRANSCRIPT" --path "$VD_PATH" --md --json-file "$json" "${args[@]}" > "$md"
+          claimverdict check "$VD_TRANSCRIPT" --path "$VD_PATH" --md --json-file "$json" "${args[@]}" > "$md"
         else
-          veridict run --path "$VD_PATH" --md --json-file "$json" "${args[@]}" > "$md"
+          claimverdict run --path "$VD_PATH" --md --json-file "$json" "${args[@]}" > "$md"
         fi
         code=$?
 
         if [ ! -s "$md" ]; then
-          echo "### ⚠️ Veridict could not produce a report (exit $code)" > "$md"
+          echo "### ⚠️ ClaimVerdict could not produce a report (exit $code)" > "$md"
         fi
         score=""
         if [ -s "$json" ]; then
@@ -154,9 +159,9 @@ runs:
         github-token: ${{ inputs.github-token }}
         script: |
           const fs = require('fs');
-          const marker = '<!-- veridict-report -->';
+          const marker = '<!-- claimverdict-report -->';
           const report = fs.readFileSync(process.env.VD_REPORT_MD, 'utf8');
-          const body = `${marker}\n${report}\n\n<sub>🔎 by <a href="https://github.com/venumittapalli576/veridict">Veridict</a> — don't trust the transcript.</sub>`;
+          const body = `${marker}\n${report}\n\n<sub>🔎 by <a href="https://github.com/venumittapalli576/veridict">ClaimVerdict</a> — don't trust the transcript.</sub>`;
           const { owner, repo } = context.repo;
           const issue_number = context.payload.pull_request.number;
           const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number, per_page: 100 });
@@ -174,6 +179,6 @@ runs:
         VD_CODE: ${{ steps.verdict.outputs.code }}
       run: |
         if [ "$VD_CODE" != "0" ]; then
-          echo "Veridict verdict: false claims or failed required checks (exit $VD_CODE)."
+          echo "ClaimVerdict verdict: false claims or failed required checks (exit $VD_CODE)."
           exit "$VD_CODE"
         fi

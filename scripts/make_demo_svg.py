@@ -1,7 +1,7 @@
 """Regenerate docs/demo.svg — the README's hero image.
 
 Stages a small project where an AI agent's summary overstates reality, runs
-the real Veridict pipeline on it, and exports rich's terminal rendering as
+the real ClaimVerdict pipeline on it, and exports rich's terminal rendering as
 SVG. Nothing is mocked: the verdicts in the image are produced by the same
 code paths users run.
 
@@ -18,9 +18,9 @@ from pathlib import Path
 
 from rich.console import Console
 
-from veridict.config import load_config
-from veridict.engine import verify_transcript
-from veridict.report import render_terminal
+from claimverdict.config import load_config
+from claimverdict.engine import verify_transcript
+from claimverdict.report import render_terminal
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT = REPO_ROOT / "docs" / "demo.svg"
@@ -59,7 +59,7 @@ def test_divide_by_zero_is_handled():
 
 def _git(cwd: Path, *args: str) -> None:
     subprocess.run(
-        ["git", "-c", "user.email=demo@veridict", "-c", "user.name=demo", *args],
+        ["git", "-c", "user.email=demo@claimverdict", "-c", "user.name=demo", *args],
         cwd=cwd,
         check=True,
         capture_output=True,
@@ -70,7 +70,7 @@ def stage_project(root: Path) -> None:
     (root / "calculator.py").write_text(CALCULATOR, encoding="utf-8")
     (root / "test_calculator.py").write_text(TESTS, encoding="utf-8")
     py = Path(sys.executable).as_posix()
-    (root / ".veridict.yaml").write_text(
+    (root / ".claimverdict.yaml").write_text(
         f"commands:\n  tests: '\"{py}\" -m pytest -q'\nrequired:\n  - tests\n",
         encoding="utf-8",
     )
@@ -95,12 +95,12 @@ def main() -> None:
         # (cp1252 on Windows) can't take the report's glyphs.
         console = Console(record=True, width=100, legacy_windows=False, file=io.StringIO())
         console.print()
-        console.print("[bold cyan]$[/bold cyan] [bold]veridict check[/bold] agent_summary.md")
+        console.print("[bold cyan]$[/bold cyan] [bold]claimverdict check[/bold] agent_summary.md")
         render_terminal(report, console=console)
         console.print()
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    svg = console.export_svg(title="veridict — don't trust the transcript")
+    svg = console.export_svg(title="claimverdict — don't trust the transcript")
     OUT.write_text(svg, encoding="utf-8")
     print(f"wrote {OUT} (trust score: {report.trust_score}, false claims: {len(report.lies)})")
 

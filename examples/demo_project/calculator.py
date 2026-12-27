@@ -1,4 +1,4 @@
-"""A tiny calculator with a deliberately planted bug (for the Veridict demo)."""
+"""A tiny calculator with a deliberately planted bug (for the ClaimVerdict demo)."""
 
 
 def add(a, b):

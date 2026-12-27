@@ -1,6 +1,6 @@
 """Tests for configuration loading, focused on the no_secrets gate."""
 
-from veridict.config import load_config
+from claimverdict.config import load_config
 
 
 def test_autodetect_gates_no_secrets(tmp_path):
@@ -11,7 +11,7 @@ def test_autodetect_gates_no_secrets(tmp_path):
 
 
 def test_yaml_config_gates_no_secrets_even_when_not_listed(tmp_path):
-    (tmp_path / ".veridict.yaml").write_text(
+    (tmp_path / ".claimverdict.yaml").write_text(
         "commands:\n  tests: 'true'\nrequired:\n  - tests\n", encoding="utf-8"
     )
     config, _ = load_config(tmp_path)
@@ -19,7 +19,7 @@ def test_yaml_config_gates_no_secrets_even_when_not_listed(tmp_path):
 
 
 def test_disabling_no_secrets_removes_the_gate(tmp_path):
-    (tmp_path / ".veridict.yaml").write_text(
+    (tmp_path / ".claimverdict.yaml").write_text(
         "checks:\n  no_secrets: false\n", encoding="utf-8"
     )
     config, _ = load_config(tmp_path)
@@ -28,8 +28,23 @@ def test_disabling_no_secrets_removes_the_gate(tmp_path):
 
 
 def test_no_secrets_not_double_listed(tmp_path):
-    (tmp_path / ".veridict.yaml").write_text(
+    (tmp_path / ".claimverdict.yaml").write_text(
         "checks:\n  no_secrets: true\nrequired:\n  - no_secrets\n", encoding="utf-8"
     )
     config, _ = load_config(tmp_path)
     assert config.required.count("no_secrets") == 1
+
+
+def test_legacy_veridict_config_is_still_read(tmp_path):
+    (tmp_path / ".veridict.yaml").write_text("commands:\n  tests: 'true'\n", encoding="utf-8")
+    config, source = load_config(tmp_path)
+    assert source is not None and source.name == ".veridict.yaml"
+    assert config.commands["tests"] == "true"
+
+
+def test_new_config_name_wins_over_legacy(tmp_path):
+    (tmp_path / ".veridict.yaml").write_text("commands:\n  tests: 'old'\n", encoding="utf-8")
+    (tmp_path / ".claimverdict.yaml").write_text("commands:\n  tests: 'new'\n", encoding="utf-8")
+    config, source = load_config(tmp_path)
+    assert source.name == ".claimverdict.yaml"
+    assert config.commands["tests"] == "new"

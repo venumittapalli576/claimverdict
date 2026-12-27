@@ -12,8 +12,8 @@ import subprocess
 from functools import lru_cache
 from pathlib import Path
 
-from veridict.config import Config
-from veridict.models import (
+from claimverdict.config import Config
+from claimverdict.models import (
     CheckResult,
     Claim,
     ClaimResult,
@@ -21,7 +21,7 @@ from veridict.models import (
     Evidence,
     Verdict,
 )
-from veridict.scanners import DiffScan, collect_added_lines, find_new_todos, find_secrets
+from claimverdict.scanners import DiffScan, collect_added_lines, find_new_todos, find_secrets
 
 _MAX_OUTPUT = 2000  # characters of command output kept as evidence
 
@@ -80,7 +80,7 @@ def _verify_command_slot(claim: Claim, slot: str, config: Config, cwd: str) -> C
         return ClaimResult(
             claim,
             Verdict.UNVERIFIABLE,
-            Evidence(method=f"no `{slot}` command configured", detail=f"set commands.{slot} in .veridict.yaml"),
+            Evidence(method=f"no `{slot}` command configured", detail=f"set commands.{slot} in .claimverdict.yaml"),
         )
     code, out = run_command(command, cwd, config.timeout)
     if code is None:
@@ -171,7 +171,7 @@ _SLOT_FOR_CLAIM = {
     ClaimType.TYPECHECK_PASSES: "typecheck",
 }
 
-# Built-in diff scanners shared by claims and `veridict run` checks:
+# Built-in diff scanners shared by claims and `claimverdict run` checks:
 # name -> (finder, what a finding means, what a clean scan means)
 _SCANNERS = {
     "no_new_todos": (find_new_todos, "added TODO/FIXME markers", "no new TODO/FIXME markers in added lines"),

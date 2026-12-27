@@ -2,9 +2,9 @@
 
 import sys
 
-from veridict.config import Config
-from veridict.models import Claim, ClaimType, Verdict
-from veridict.verifiers import run_checks, run_command, verify_claim
+from claimverdict.config import Config
+from claimverdict.models import Claim, ClaimType, Verdict
+from claimverdict.verifiers import run_checks, run_command, verify_claim
 
 PY = f'"{sys.executable}"'
 FAIL = f'{PY} -c "import sys; sys.exit(1)"'

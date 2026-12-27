@@ -1,7 +1,7 @@
 """Tests for claim extraction from agent transcripts."""
 
-from veridict.claims import extract_claims
-from veridict.models import ClaimType
+from claimverdict.claims import extract_claims
+from claimverdict.models import ClaimType
 
 
 def _types(text):

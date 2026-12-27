@@ -28,5 +28,5 @@ jobs:
         run: ruff check .
       - name: Test
         run: pytest -q
-      - name: Dogfood — Veridict verifies its own suite
-        run: veridict run
+      - name: Dogfood — ClaimVerdict verifies its own suite
+        run: claimverdict run

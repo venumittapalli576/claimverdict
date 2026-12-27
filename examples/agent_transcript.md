@@ -1,10 +1,10 @@
 # Example: an AI agent's (overconfident) summary
 
 This is the kind of message a coding agent leaves at the end of a task. Run it
-through Veridict against the demo project to see which claims actually hold up:
+through ClaimVerdict against the demo project to see which claims actually hold up:
 
 ```bash
-veridict check examples/agent_transcript.md --path examples/demo_project
+claimverdict check examples/agent_transcript.md --path examples/demo_project
 ```
 
 ---

@@ -2,8 +2,8 @@
 
 from typer.testing import CliRunner
 
-from veridict import __version__
-from veridict.cli import app
+from claimverdict import __version__
+from claimverdict.cli import app
 
 runner = CliRunner()
 
@@ -23,7 +23,7 @@ def test_version_flag():
 def test_init_creates_config_and_refuses_overwrite(tmp_path):
     first = runner.invoke(app, ["init", "--path", str(tmp_path)])
     assert first.exit_code == 0
-    assert (tmp_path / ".veridict.yaml").exists()
+    assert (tmp_path / ".claimverdict.yaml").exists()
 
     second = runner.invoke(app, ["init", "--path", str(tmp_path)])
     assert second.exit_code == 1  # already exists, no --force
@@ -43,7 +43,7 @@ def test_check_file_claim_true_markdown(tmp_path):
     transcript.write_text("Created `real.py`.")
     result = runner.invoke(app, ["check", str(transcript), "--path", str(tmp_path), "--md"])
     assert result.exit_code == 0
-    assert "Veridict" in result.output
+    assert "ClaimVerdict" in result.output
 
 
 def test_check_reads_stdin(tmp_path):

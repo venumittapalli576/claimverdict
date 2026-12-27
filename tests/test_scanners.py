@@ -4,10 +4,10 @@ import subprocess
 
 import pytest
 
-from veridict.config import Config
-from veridict.models import Claim, ClaimType, Verdict
-from veridict.scanners import collect_added_lines, find_new_todos, find_secrets
-from veridict.verifiers import run_checks, verify_claim
+from claimverdict.config import Config
+from claimverdict.models import Claim, ClaimType, Verdict
+from claimverdict.scanners import collect_added_lines, find_new_todos, find_secrets
+from claimverdict.verifiers import run_checks, verify_claim
 
 # Obviously fake fixtures, shaped like the real thing, assembled at runtime so
 # the literals never appear in this repo's own diffs. The AWS key is Amazon's
@@ -144,7 +144,7 @@ def test_scanner_claims_unverifiable_outside_git(tmp_path):
     assert verify_claim(claim, Config(), str(tmp_path)).verdict is Verdict.UNVERIFIABLE
 
 
-# -- `veridict run` integration ----------------------------------------------
+# -- `claimverdict run` integration ----------------------------------------------
 
 
 def test_run_checks_includes_enabled_scanners(repo):

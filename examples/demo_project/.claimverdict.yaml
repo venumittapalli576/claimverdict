@@ -1,5 +1,5 @@
 # Config for the demo project. The "tests" command runs the demo's test file,
-# which fails on purpose — so Veridict catches the agent's "all tests pass" claim.
+# which fails on purpose — so ClaimVerdict catches the agent's "all tests pass" claim.
 commands:
   tests: "python test_calculator.py"
   build: null
