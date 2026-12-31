@@ -166,7 +166,7 @@ def _read_package_json(root: Path) -> dict | None:
 
 
 SCAFFOLD = """\
-# ClaimVerdict configuration — https://github.com/venumittapalli576/veridict
+# ClaimVerdict configuration — https://github.com/venumittapalli576/claimverdict
 #
 # `commands` are how ClaimVerdict establishes GROUND TRUTH. Each value is a shell
 # command run in this directory; exit code 0 means the check passed. Set a slot

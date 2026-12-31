@@ -5,8 +5,8 @@ Thanks for your interest! ClaimVerdict is small, focused, and easy to hack on.
 ## Development setup
 
 ```bash
-git clone https://github.com/venumittapalli576/veridict.git
-cd veridict
+git clone https://github.com/venumittapalli576/claimverdict.git
+cd claimverdict
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 ```

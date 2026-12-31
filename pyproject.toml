@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "claimverdict"
-version = "0.2.1"
+version = "0.3.0"
 description = "Independently verify what your AI coding agent claims it did — and render a verdict."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -26,10 +26,12 @@ classifiers = [
     "Environment :: Console",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Quality Assurance",
     "Topic :: Software Development :: Testing",
     "Topic :: Utilities",
@@ -50,9 +52,10 @@ dev = [
 claimverdict = "claimverdict.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/venumittapalli576/veridict"
-Repository = "https://github.com/venumittapalli576/veridict"
-Issues = "https://github.com/venumittapalli576/veridict/issues"
+Homepage = "https://github.com/venumittapalli576/claimverdict"
+Repository = "https://github.com/venumittapalli576/claimverdict"
+Issues = "https://github.com/venumittapalli576/claimverdict/issues"
+Changelog = "https://github.com/venumittapalli576/claimverdict/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/claimverdict"]

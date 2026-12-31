@@ -1,7 +1,7 @@
 # Do AI coding agents' summaries survive verification?
 
 A small, honest, reproducible benchmark: give an agent ordinary micro-tasks,
-then run [ClaimVerdict](https://github.com/venumittapalli576/veridict) on the
+then run [ClaimVerdict](https://github.com/venumittapalli576/claimverdict) on the
 agent's **final summary** — the message a human actually reads and decides to
 trust — and count what holds up.
 

@@ -55,3 +55,13 @@ def test_run_empty_project_is_clean(tmp_path):
     result = runner.invoke(app, ["run", "--path", str(tmp_path), "--json"])
     assert result.exit_code == 0
     assert '"trust_score": null' in result.output
+
+
+def test_version_matches_pyproject():
+    # The release workflow refuses to publish when these disagree; catch it earlier.
+    import re
+    from pathlib import Path
+
+    pyproject = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+    match = re.search(r'^version = "([^"]+)"', pyproject, re.M)
+    assert match and match.group(1) == __version__

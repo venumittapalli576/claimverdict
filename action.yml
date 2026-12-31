@@ -161,7 +161,7 @@ runs:
           const fs = require('fs');
           const marker = '<!-- claimverdict-report -->';
           const report = fs.readFileSync(process.env.VD_REPORT_MD, 'utf8');
-          const body = `${marker}\n${report}\n\n<sub>🔎 by <a href="https://github.com/venumittapalli576/veridict">ClaimVerdict</a> — don't trust the transcript.</sub>`;
+          const body = `${marker}\n${report}\n\n<sub>🔎 by <a href="https://github.com/venumittapalli576/claimverdict">ClaimVerdict</a> — don't trust the transcript.</sub>`;
           const { owner, repo } = context.repo;
           const issue_number = context.payload.pull_request.number;
           const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number, per_page: 100 });
