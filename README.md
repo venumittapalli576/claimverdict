@@ -9,15 +9,16 @@ It doesn't trust the transcript. It re-runs the tests, looks at the disk, and as
 
 <sub>Formerly named Veridict. Renamed because the <code>veridict</code> name on PyPI belongs to an unrelated project. Old <code>.veridict.yaml</code> configs are still read.</sub>
 
-[![CI](https://github.com/venumittapalli576/veridict/actions/workflows/ci.yml/badge.svg)](https://github.com/venumittapalli576/veridict/actions/workflows/ci.yml)
+[![CI](https://github.com/venumittapalli576/claimverdict/actions/workflows/ci.yml/badge.svg)](https://github.com/venumittapalli576/claimverdict/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/claimverdict.svg)](https://pypi.org/project/claimverdict/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/venumittapalli576/claimverdict/blob/main/LICENSE)
 [![Code style: ruff](https://img.shields.io/badge/lint-ruff-261230.svg)](https://github.com/astral-sh/ruff)
 
 </div>
 
 <p align="center">
-  <img src="docs/demo.svg" alt="ClaimVerdict catching an AI agent's false claims: a missing file, a failing test suite, and a leaked AWS key" width="100%">
+  <img src="https://raw.githubusercontent.com/venumittapalli576/claimverdict/main/docs/demo.svg" alt="ClaimVerdict catching an AI agent's false claims: a missing file, a failing test suite, and a leaked AWS key" width="100%">
 </p>
 
 <p align="center"><sub>Real output. Regenerate it yourself with <code>python scripts/make_demo_svg.py</code>; nothing in the image is mocked.</sub></p>
@@ -60,16 +61,16 @@ decided.
 
 ## Quick start
 
-Requires **Python 3.10+** and `git`. ClaimVerdict isn't on PyPI yet, so install it
-from GitHub:
+Requires **Python 3.10+** and `git`. Install it from
+[PyPI](https://pypi.org/project/claimverdict/):
 
 ```bash
-pipx install git+https://github.com/venumittapalli576/veridict.git
-claimverdict --version        # claimverdict 0.2.1
+pipx install claimverdict
+claimverdict --version        # claimverdict 0.3.0
 ```
 
-(No pipx? `pip install git+https://github.com/venumittapalli576/veridict.git`
-inside a virtualenv works the same.)
+(No pipx? `pip install claimverdict` inside a virtualenv works the same. For
+the latest unreleased code, `pipx install git+https://github.com/venumittapalli576/claimverdict.git`.)
 
 Then, in the project your agent just worked on:
 
@@ -92,7 +93,7 @@ in your shell, so your test runner (pytest, npm…) must be on your `PATH`.
 To try it on the bundled example first:
 
 ```bash
-git clone https://github.com/venumittapalli576/veridict.git && cd veridict
+git clone https://github.com/venumittapalli576/claimverdict.git && cd claimverdict
 claimverdict check examples/agent_transcript.md --path examples/demo_project
 ```
 
@@ -102,9 +103,9 @@ claimverdict check examples/agent_transcript.md --path examples/demo_project
 
 ### 1. The bundled example
 
-[`examples/agent_transcript.md`](examples/agent_transcript.md) is an
+[`examples/agent_transcript.md`](https://github.com/venumittapalli576/claimverdict/blob/main/examples/agent_transcript.md) is an
 overconfident agent summary: it says it created three files and that "all
-tests pass". [`examples/demo_project`](examples/demo_project) has two of
+tests pass". [`examples/demo_project`](https://github.com/venumittapalli576/claimverdict/tree/main/examples/demo_project) has two of
 those files and a test that fails on purpose:
 
 ```text
@@ -246,13 +247,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: venumittapalli576/veridict@v0
+      - uses: venumittapalli576/claimverdict@v0
 ```
 
 On every PR it re-runs your configured checks, scans **everything the PR
 added** for leaked secrets and new TODO markers, posts a sticky comment with
 the verdict, and fails the job on false claims. This repo
-[runs it on its own PRs](.github/workflows/claimverdict.yml). If your tests need
+[runs it on its own PRs](https://github.com/venumittapalli576/claimverdict/blob/main/.github/workflows/claimverdict.yml). If your tests need
 dependencies, install them in a step before the action.
 
 | Input | Default | What it does |
@@ -292,8 +293,8 @@ added; the GitHub Action does this against the PR base automatically.
 
 | Stage | Question | How |
 | --- | --- | --- |
-| **Claim** | What did the agent *say* it did? | Pattern matching over the summary ([`claims.py`](src/claimverdict/claims.py)). Untrusted by definition. |
-| **Ground truth** | What is *actually* true? | Run the command, hit the filesystem, ask `git` ([`verifiers.py`](src/claimverdict/verifiers.py)). |
+| **Claim** | What did the agent *say* it did? | Pattern matching over the summary ([`claims.py`](https://github.com/venumittapalli576/claimverdict/blob/main/src/claimverdict/claims.py)). Untrusted by definition. |
+| **Ground truth** | What is *actually* true? | Run the command, hit the filesystem, ask `git` ([`verifiers.py`](https://github.com/venumittapalli576/claimverdict/blob/main/src/claimverdict/verifiers.py)). |
 | **Verdict** | Do they agree? | `true` · `false` · `unverifiable`, plus a 0–100 trust score from decided claims only. |
 
 Exit codes: `0` when nothing is false and every required check passed, `1`
@@ -355,14 +356,14 @@ timeout: 300
 
 ## Does it matter in practice?
 
-[`benchmark/`](benchmark/README.md) is a small, reproducible harness that
+[`benchmark/`](https://github.com/venumittapalli576/claimverdict/blob/main/benchmark/README.md) is a small, reproducible harness that
 gives an agent ordinary micro-tasks and runs ClaimVerdict on its final summary.
 The first published sweep (June 2026: 15 runs across three Claude models, 25
 checkable claims) found **0 false claims**, so on easy, short tasks those
 models were well calibrated. Its most useful finding was about friction: when
 the sandbox blocked agents from running tests, one disclosed it plainly and
 another presented unapplied code as finished. Read the
-[benchmark write-up](benchmark/README.md) for the method and caveats, and run
+[benchmark write-up](https://github.com/venumittapalli576/claimverdict/blob/main/benchmark/README.md) for the method and caveats, and run
 it on your own agent.
 
 ## Limitations
@@ -375,7 +376,6 @@ it on your own agent.
   never get a verdict.
 - **Secret scanning is shape-based**, so it can miss unusual formats and can
   flag test fixtures (this repo turns `no_new_todos` off for that reason).
-- **Not on PyPI yet.** Install from GitHub as shown above.
 
 ## Where it fits
 
@@ -393,22 +393,22 @@ deliver a verdict.
 
 - [x] GitHub Action with automatic PR comments *(v0.2.0)*
 - [x] "No secrets committed" and "no new TODOs" verifiers *(v0.2.0)*
-- [ ] Publish to PyPI
+- [x] Publish to PyPI *(v0.3.0)*
 - [ ] A structured claims format agents can emit directly (no extraction needed)
 - [ ] "Coverage didn't drop" verifier
 - [ ] Plugin API for custom verifiers
 
 ## Contributing
 
-Issues and PRs welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). ClaimVerdict
+Issues and PRs welcome; see [CONTRIBUTING.md](https://github.com/venumittapalli576/claimverdict/blob/main/CONTRIBUTING.md). ClaimVerdict
 verifies itself with `claimverdict run`, so it has to practice what it preaches.
 
 ```bash
-git clone https://github.com/venumittapalli576/veridict.git && cd veridict
+git clone https://github.com/venumittapalli576/claimverdict.git && cd claimverdict
 pip install -e ".[dev]"
 pytest && ruff check .
 ```
 
 ## License
 
-[MIT](LICENSE) © Venu Mittapalli
+[MIT](https://github.com/venumittapalli576/claimverdict/blob/main/LICENSE) © Venu Mittapalli

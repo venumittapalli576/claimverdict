@@ -1,0 +1,55 @@
+name: Publish to PyPI
+
+# Runs when a version tag such as v0.3.0 is pushed.
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the tag matches the package version
+        run: |
+          version=$(python -c "import re; print(re.search(r'^version = \"([^\"]+)\"', open('pyproject.toml').read(), re.M).group(1))")
+          init=$(python -c "import re; print(re.search(r'__version__ = \"([^\"]+)\"', open('src/claimverdict/__init__.py').read()).group(1))")
+          echo "tag=${GITHUB_REF_NAME} pyproject=${version} __init__=${init}"
+          test "${GITHUB_REF_NAME}" = "v${version}"
+          test "${init}" = "${version}"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    # Needs a "pypi" environment in the repo settings and a trusted publisher
+    # on pypi.org for: owner venumittapalli576, repository claimverdict,
+    # workflow publish.yml, environment pypi.
+    environment:
+      name: pypi
+      url: https://pypi.org/project/claimverdict/
+    permissions:
+      id-token: write  # Trusted Publishing: no PyPI token stored in the repo
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

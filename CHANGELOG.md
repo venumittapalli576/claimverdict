@@ -6,13 +6,31 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-31
+
+The first release on PyPI: `pipx install claimverdict`.
+
+### Added
+- **Published on PyPI** as [`claimverdict`](https://pypi.org/project/claimverdict/).
+  Releases are built and uploaded by `.github/workflows/publish.yml` when a
+  `vX.Y.Z` tag is pushed, using PyPI Trusted Publishing (no API token stored
+  in the repo). The workflow refuses to publish if the tag and the package
+  version disagree.
+- CI now runs the test suite on Windows and macOS as well as Linux, adds
+  Python 3.13, and builds the sdist and wheel, checks them with
+  `twine check`, and installs the wheel into a clean virtualenv to run the
+  bundled example from the installed command.
+
 ### Changed
 - **Renamed to ClaimVerdict.** The package, import name and command are now
   `claimverdict` (was `veridict`), because the `veridict` name on PyPI belongs
   to an unrelated project. The config file is now `.claimverdict.yaml`; an
-  existing `.veridict.yaml` is still read, after the new name. The GitHub
-  repository keeps its name, so `uses: venumittapalli576/veridict@v0` and
-  install-from-GitHub links are unchanged.
+  existing `.veridict.yaml` is still read, after the new name.
+- The GitHub repository is now `venumittapalli576/claimverdict`. GitHub
+  redirects the old `veridict` URLs, but the README, package metadata and
+  Action example now use the new name
+  (`uses: venumittapalli576/claimverdict@v0`).
+- README links are absolute, so they work on the PyPI project page too.
 
 ### Fixed
 - **Claim extractor: every listed file is checked.** "I added `a.py` and
@@ -85,6 +103,8 @@ Initial release.
 - A 0–100 **trust score** plus terminal, `--json`, and `--md` output formats.
 - Non-zero exit code when a claim is false or a required check fails.
 
-[0.2.1]: https://github.com/venumittapalli576/veridict/releases/tag/v0.2.1
-[0.2.0]: https://github.com/venumittapalli576/veridict/releases/tag/v0.2.0
-[0.1.0]: https://github.com/venumittapalli576/veridict/releases/tag/v0.1.0
+[Unreleased]: https://github.com/venumittapalli576/claimverdict/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/venumittapalli576/claimverdict/compare/v0.2.1...v0.3.0
+[0.2.1]: https://github.com/venumittapalli576/claimverdict/releases/tag/v0.2.1
+[0.2.0]: https://github.com/venumittapalli576/claimverdict/releases/tag/v0.2.0
+[0.1.0]: https://github.com/venumittapalli576/claimverdict/releases/tag/v0.1.0
