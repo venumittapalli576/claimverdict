@@ -1,5 +1,7 @@
 """Smoke tests for the command-line interface."""
 
+import subprocess
+
 from typer.testing import CliRunner
 
 from claimverdict import __version__
@@ -49,6 +51,14 @@ def test_check_file_claim_true_markdown(tmp_path):
 def test_check_reads_stdin(tmp_path):
     result = runner.invoke(app, ["check", "--path", str(tmp_path)], input="I created `ghost.py`.\n")
     assert result.exit_code == 1
+
+
+def test_run_bad_diff_base_exits_nonzero(tmp_path):
+    subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True)
+    result = runner.invoke(app, ["run", "--path", str(tmp_path), "--diff-base", "no-such-ref", "--json"])
+    assert result.exit_code == 1
+    assert "could not scan" in result.output
+    assert "Verified" not in result.output
 
 
 def test_run_empty_project_is_clean(tmp_path):

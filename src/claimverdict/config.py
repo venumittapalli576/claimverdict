@@ -38,6 +38,8 @@ class Config:
     checks: dict[str, bool] = field(default_factory=_default_checks)
     diff_base: str | None = None
     timeout: int = 300
+    # Names under `required` that are no command slot and no scanner, so never run.
+    unmet_required: list[str] = field(default_factory=list)
 
     def command_for(self, slot: str) -> str | None:
         return self.commands.get(slot)
@@ -77,10 +79,19 @@ def load_config(path: Path) -> tuple[Config, Path | None]:
     for name, enabled in (raw.get("checks") or {}).items():
         if name in checks:
             checks[name] = bool(enabled)
+    listed = raw.get("required") or []
+    if isinstance(listed, str):  # `required: tests, lint` means the same as the list
+        listed = [part.strip() for part in listed.split(",") if part.strip()]
     required = [
         name
-        for name in (raw.get("required") or [])
+        for name in listed
         if name in commands or (name in checks and checks[name])
+    ]
+    # A switched-off scanner is still in `checks`: switching it off is a choice.
+    unmet = [
+        str(name)
+        for name in listed
+        if not (name in checks or (name in COMMAND_SLOTS and name in commands))
     ]
     diff_base = raw.get("diff_base") or None
     timeout = int(raw.get("timeout", 300))
@@ -90,6 +101,7 @@ def load_config(path: Path) -> tuple[Config, Path | None]:
         checks=checks,
         diff_base=diff_base,
         timeout=timeout,
+        unmet_required=list(dict.fromkeys(unmet)),
     ), source
 
 
