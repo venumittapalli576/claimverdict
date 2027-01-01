@@ -10,7 +10,6 @@ It doesn't trust the transcript. It re-runs the tests, looks at the disk, and as
 <sub>Formerly named Veridict. Renamed because the <code>veridict</code> name on PyPI belongs to an unrelated project. Old <code>.veridict.yaml</code> configs are still read.</sub>
 
 [![CI](https://github.com/venumittapalli576/claimverdict/actions/workflows/ci.yml/badge.svg)](https://github.com/venumittapalli576/claimverdict/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/claimverdict.svg)](https://pypi.org/project/claimverdict/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/venumittapalli576/claimverdict/blob/main/LICENSE)
 [![Code style: ruff](https://img.shields.io/badge/lint-ruff-261230.svg)](https://github.com/astral-sh/ruff)
@@ -61,16 +60,16 @@ decided.
 
 ## Quick start
 
-Requires **Python 3.10+** and `git`. Install it from
-[PyPI](https://pypi.org/project/claimverdict/):
+Requires **Python 3.10+** and `git`. Install this release from GitHub:
 
 ```bash
-pipx install claimverdict
+pipx install git+https://github.com/venumittapalli576/claimverdict.git@v0.3.0
 claimverdict --version        # claimverdict 0.3.0
 ```
 
-(No pipx? `pip install claimverdict` inside a virtualenv works the same. For
-the latest unreleased code, `pipx install git+https://github.com/venumittapalli576/claimverdict.git`.)
+(No pipx? `pip install` with the same address inside a virtualenv works too. Leave
+out `@v0.3.0` for the latest unreleased code. ClaimVerdict is not on PyPI: a package
+with this name there is not this project.)
 
 Then, in the project your agent just worked on:
 
@@ -391,7 +390,6 @@ deliver a verdict.
 
 - [x] GitHub Action with automatic PR comments *(v0.2.0)*
 - [x] "No secrets committed" and "no new TODOs" verifiers *(v0.2.0)*
-- [x] Publish to PyPI *(v0.3.0)*
 - [ ] A structured claims format agents can emit directly (no extraction needed)
 - [ ] "Coverage didn't drop" verifier
 - [ ] Plugin API for custom verifiers

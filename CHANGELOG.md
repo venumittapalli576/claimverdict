@@ -6,16 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
-## [0.3.0] — 2026-12-31
+## [0.3.0] — 2027-01-01
 
-The first release on PyPI: `pipx install claimverdict`.
+A new name, and many fixes to what is checked and how honestly it is reported.
 
 ### Added
-- **Published on PyPI** as [`claimverdict`](https://pypi.org/project/claimverdict/).
-  Releases are built and uploaded by `.github/workflows/publish.yml` when a
-  `vX.Y.Z` tag is pushed, using PyPI Trusted Publishing (no API token stored
-  in the repo). The workflow refuses to publish if the tag and the package
-  version disagree.
 - CI now runs the test suite on Windows and macOS as well as Linux, adds
   Python 3.13, and builds the sdist and wheel, checks them with
   `twine check`, and installs the wheel into a clean virtualenv to run the
@@ -30,7 +25,7 @@ The first release on PyPI: `pipx install claimverdict`.
   redirects the old `veridict` URLs, but the README, package metadata and
   Action example now use the new name
   (`uses: venumittapalli576/claimverdict@v0`).
-- README links are absolute, so they work on the PyPI project page too.
+- README links are absolute, so they work outside GitHub too.
 - **`claimverdict run --strict` can now fail runs that used to pass.** This affects
   anyone who runs `claimverdict run --strict` (including the pre-commit hook in the
   README) and anyone using the GitHub Action with `strict: true` and no

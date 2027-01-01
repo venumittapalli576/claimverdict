@@ -35,6 +35,5 @@ Never guess. A verifier returns true or false only when it can prove it; anythin
 - `benchmark/run_benchmark.py` launches real AI agents and uses paid quota. Don't run it without asking.
 
 ## Releasing
-Don't push, tag or release without explicit approval. Pushing a `vX.Y.Z` tag publishes that version on
-PyPI through `.github/workflows/publish.yml`, and a published version can never be replaced. Other
+Don't push, tag or release without explicit approval. Releases are on GitHub only, not on PyPI. Other
 people's workflows can use the `v0` tag, so moving it changes their CI.

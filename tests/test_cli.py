@@ -68,7 +68,7 @@ def test_run_empty_project_is_clean(tmp_path):
 
 
 def test_version_matches_pyproject():
-    # The release workflow refuses to publish when these disagree; catch it earlier.
+    # Both are changed by hand for a release.
     import re
     from pathlib import Path
 
