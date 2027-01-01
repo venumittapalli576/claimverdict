@@ -1,5 +1,7 @@
 """Smoke tests for the command-line interface."""
 
+import subprocess
+
 from typer.testing import CliRunner
 
 from claimverdict import __version__
@@ -51,6 +53,14 @@ def test_check_reads_stdin(tmp_path):
     assert result.exit_code == 1
 
 
+def test_run_bad_diff_base_exits_nonzero(tmp_path):
+    subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True)
+    result = runner.invoke(app, ["run", "--path", str(tmp_path), "--diff-base", "no-such-ref", "--json"])
+    assert result.exit_code == 1
+    assert "could not scan" in result.output
+    assert "Verified" not in result.output
+
+
 def test_run_empty_project_is_clean(tmp_path):
     result = runner.invoke(app, ["run", "--path", str(tmp_path), "--json"])
     assert result.exit_code == 0
@@ -58,7 +68,7 @@ def test_run_empty_project_is_clean(tmp_path):
 
 
 def test_version_matches_pyproject():
-    # The release workflow refuses to publish when these disagree; catch it earlier.
+    # Both are changed by hand for a release.
     import re
     from pathlib import Path
 

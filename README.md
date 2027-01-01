@@ -10,7 +10,6 @@ It doesn't trust the transcript. It re-runs the tests, looks at the disk, and as
 <sub>Formerly named Veridict. Renamed because the <code>veridict</code> name on PyPI belongs to an unrelated project. Old <code>.veridict.yaml</code> configs are still read.</sub>
 
 [![CI](https://github.com/venumittapalli576/claimverdict/actions/workflows/ci.yml/badge.svg)](https://github.com/venumittapalli576/claimverdict/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/claimverdict.svg)](https://pypi.org/project/claimverdict/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/venumittapalli576/claimverdict/blob/main/LICENSE)
 [![Code style: ruff](https://img.shields.io/badge/lint-ruff-261230.svg)](https://github.com/astral-sh/ruff)
@@ -61,16 +60,16 @@ decided.
 
 ## Quick start
 
-Requires **Python 3.10+** and `git`. Install it from
-[PyPI](https://pypi.org/project/claimverdict/):
+Requires **Python 3.10+** and `git`. Install this release from GitHub:
 
 ```bash
-pipx install claimverdict
+pipx install git+https://github.com/venumittapalli576/claimverdict.git@v0.3.0
 claimverdict --version        # claimverdict 0.3.0
 ```
 
-(No pipx? `pip install claimverdict` inside a virtualenv works the same. For
-the latest unreleased code, `pipx install git+https://github.com/venumittapalli576/claimverdict.git`.)
+(No pipx? `pip install` with the same address inside a virtualenv works too. Leave
+out `@v0.3.0` for the latest unreleased code. ClaimVerdict is not on PyPI: a package
+with this name there is not this project.)
 
 Then, in the project your agent just worked on:
 
@@ -219,14 +218,12 @@ bundled example again:
 >
 > | Verdict | Claim | Evidence |
 > | --- | --- | --- |
-> | ✅ true | `file_exists → calculator.py` | file exists |
-> | ✅ true | `file_exists → test_calculator.py` | file exists |
-> | ❌ FALSE | `file_exists → utils.py` | file does not exist |
-> | ❌ FALSE | `tests_pass` | exited 1 |
-> | ⚠️ unverifiable | `build_passes` | set commands.build in .claimverdict.yaml |
-> | ⚠️ unverifiable | `no_errors` | claim is too vague to verify without guessing |
->
-> _2 verified · 2 false · 2 unverifiable_
+> | ✅ true | `file_exists → calculator.py` | `file exists` |
+> | ✅ true | `file_exists → test_calculator.py` | `file exists` |
+> | ❌ FALSE | `file_exists → utils.py` | `file does not exist` |
+> | ❌ FALSE | `tests_pass` | `exited 1` |
+> | ⚠️ unverifiable | `build_passes` | `set commands.build in .claimverdict.yaml` |
+> | ⚠️ unverifiable | `no_errors` | `claim is too vague to verify without guessing` |
 
 ---
 
@@ -261,10 +258,10 @@ dependencies, install them in a step before the action.
 | `path` | `.` | Directory to verify |
 | `transcript` | – | Path to an agent summary: verifies its claims instead of running all checks |
 | `diff-base` | PR base | Ref the secret/TODO scanners diff against |
-| `strict` | `false` | Also fail on unverifiable claims |
+| `strict` | `false` | With `transcript`: also fail on unverifiable claims. Without: also fail when something asked for was not checked, or nothing was |
 | `comment` | `true` | Post/update the sticky PR comment |
 | `fail-on-false-claims` | `true` | Fail the job on a guilty verdict |
-| `pin-config` | `true` | Take `.claimverdict.yaml` from the base, so a PR can't weaken its own verification |
+| `pin-config` | `true` | Take the settings files (`.claimverdict.yaml`, `.claimverdict.yml` and the old `.veridict.*` names) for the checked folder and the folders above it from the base, so a PR can't weaken its own verification. A PR can still add the first one |
 
 Outputs: `trust-score`, `exit-code`, `report-md`, `report-json`.
 
@@ -349,7 +346,7 @@ timeout: 300
 | `--md` | Markdown tables | PR comments, job summaries |
 | `--json-file PATH` | JSON report to a file, alongside any stdout format | CI that wants both |
 | `--diff-base REF` | Scan everything added since `REF`, not just pending changes | whole-branch / PR scans |
-| `--strict` | Treat `unverifiable` as failure too | strict CI |
+| `--strict` | `check`: treat `unverifiable` as failure too. `run`: also fail when something asked for was not checked (a `required` name that matches no check, a timeout, a scan that failed or was skipped), or nothing was checked | paranoid CI |
 | `--verbose` | Show captured output for failures | debugging |
 
 ---
@@ -393,7 +390,6 @@ deliver a verdict.
 
 - [x] GitHub Action with automatic PR comments *(v0.2.0)*
 - [x] "No secrets committed" and "no new TODOs" verifiers *(v0.2.0)*
-- [x] Publish to PyPI *(v0.3.0)*
 - [ ] A structured claims format agents can emit directly (no extraction needed)
 - [ ] "Coverage didn't drop" verifier
 - [ ] Plugin API for custom verifiers

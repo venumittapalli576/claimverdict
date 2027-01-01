@@ -18,6 +18,11 @@ from enum import Enum
 from typing import Any
 
 
+def printable(text: str) -> str:
+    """``text`` with control characters escaped: in untrusted text they could rewrite the terminal."""
+    return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in text)
+
+
 class ClaimType(str, Enum):
     """The kinds of claims ClaimVerdict knows how to verify."""
 
@@ -50,10 +55,12 @@ class Claim:
     text: str
     target: str | None = None  # filename, command, etc. (claim-type dependent)
     line: int | None = None  # 1-based line in the source transcript
+    # A quoted name with a space that no file was found for: it may be a command.
+    maybe_command: bool = False
 
     def label(self) -> str:
         if self.target:
-            return f"{self.type.value} → {self.target}"
+            return f"{self.type.value} → {printable(self.target)}"
         return self.type.value
 
 
@@ -91,6 +98,24 @@ class CheckResult:
     ok: bool
     required: bool
     evidence: Evidence
+    completed: bool = True  # False when it timed out or could not scan
+
+
+@dataclass
+class SkippedCheck:
+    """An enabled check that did not run because it had nothing to run on."""
+
+    name: str
+    required: bool
+    reason: str
+
+
+@dataclass
+class StrictFailure:
+    """Why ``claimverdict run --strict`` fails a run that did not check everything."""
+
+    name: str  # the check, or "" when nothing at all was checked
+    reason: str
 
 
 @dataclass
@@ -100,6 +125,8 @@ class Report:
     claim_results: list[ClaimResult] = field(default_factory=list)
     check_results: list[CheckResult] = field(default_factory=list)
     target: str = "."
+    skipped_checks: list[SkippedCheck] = field(default_factory=list)  # never scored
+    strict_failures: list[StrictFailure] = field(default_factory=list)  # `run --strict` only
 
     # -- claim tallies ---------------------------------------------------
     @property
@@ -147,19 +174,27 @@ class Report:
         if self.lies:
             n = len(self.lies)
             return f"Caught {n} false claim{'s' if n != 1 else ''}"
+        if self.strict_failures:
+            if self.failed_required_checks:
+                return "Required checks failed"
+            return "--strict failed: not everything asked for was checked"
         score = self.trust_score
         if score is None:
-            return "Nothing to verify"
+            return "Nothing was checked" if self.skipped_checks else "Nothing to verify"
         if self.failed_required_checks:
             return "Required checks failed"
         if score == 100:
+            if self.skipped_checks:
+                return "Checks passed — but not everything was checked"
             return "Verified — claims hold up"
+        if self.skipped_checks:
+            return "Mostly verified — but not everything was checked"
         return "Mostly verified"
 
     @property
     def exit_code(self) -> int:
         """Process exit code: non-zero means a human should look."""
-        if self.lies or self.failed_required_checks:
+        if self.lies or self.failed_required_checks or self.strict_failures:
             return 1
         return 0
 
@@ -174,7 +209,10 @@ class Report:
                 "unverifiable": len(self.unverifiable),
                 "checks_passed": sum(1 for c in self.check_results if c.ok),
                 "checks_failed": len(self.failed_checks),
+                "checks_skipped": len(self.skipped_checks),
             },
+            "skipped_checks": [dataclasses.asdict(s) for s in self.skipped_checks],
+            "strict_failures": [dataclasses.asdict(f) for f in self.strict_failures],
             "claims": [
                 {
                     "type": r.claim.type.value,

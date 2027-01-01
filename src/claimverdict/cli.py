@@ -11,6 +11,7 @@ from claimverdict import __version__
 from claimverdict.config import init_scaffold, load_config
 from claimverdict.engine import run_project, verify_transcript
 from claimverdict.models import Report
+from claimverdict.pin import NotPinned, PinError, pin_config
 from claimverdict.report import render_json, render_markdown, render_terminal
 
 app = typer.Typer(
@@ -98,7 +99,9 @@ def run(
     path: Path = typer.Option(Path("."), "--path", "-p", help="Project directory to verify."),
     json_out: bool = typer.Option(False, "--json", help="Emit the report as JSON."),
     markdown: bool = typer.Option(False, "--md", "--markdown", help="Emit the report as Markdown."),
-    strict: bool = typer.Option(False, "--strict", help="Treat unconfigured/unverifiable as failure."),
+    strict: bool = typer.Option(
+        False, "--strict", help="Also fail when something asked for was not checked, or nothing was checked."
+    ),
     verbose: bool = typer.Option(False, "--verbose", "-v", help="Show captured output for failed checks."),
     diff_base: str | None = typer.Option(
         None, "--diff-base", help="Git ref to diff against (e.g. origin/main) — scanners check everything added since."
@@ -115,7 +118,7 @@ def run(
     config, _ = load_config(path)
     if diff_base:
         config.diff_base = diff_base
-    report = run_project(config, str(path))
+    report = run_project(config, str(path), strict=strict)
     _emit(report, json_out, markdown, verbose, json_file)
     _finish(report, strict)
 
@@ -132,6 +135,24 @@ def init(
         typer.echo(f"{exc} already exists — use --force to overwrite.", err=True)
         raise typer.Exit(1) from None
     typer.echo(f"Wrote {target}")
+
+
+@app.command("pin-config", hidden=True)
+def pin_config_command(
+    path: Path = typer.Option(Path("."), "--path", "-p", help="Project directory being verified."),
+    base: str = typer.Option("", "--base", help="Git ref whose settings files win."),
+) -> None:
+    """Take the settings files from a git base ref (used by the GitHub Action)."""
+    try:
+        changes = pin_config(path, base)
+    except NotPinned as exc:
+        typer.echo(f"Warning: settings were not pinned: {exc}")
+    except (PinError, OSError) as exc:
+        typer.echo(f"Could not pin the settings to the diff base: {exc}")
+        raise typer.Exit(1) from None
+    else:
+        for line in changes:
+            typer.echo(line)
 
 
 @app.command()

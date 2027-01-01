@@ -27,7 +27,7 @@ inputs:
     required: false
     default: ""
   strict:
-    description: "Also fail when claims are unverifiable (true/false)."
+    description: "With a transcript, also fail on unverifiable claims; without one, also fail when something asked for was not checked, or nothing was (true/false)."
     required: false
     default: "false"
   comment:
@@ -40,10 +40,13 @@ inputs:
     default: "true"
   pin-config:
     description: >-
-      Take .claimverdict.yaml from the diff base instead of the checkout, so a PR
-      (or the agent that wrote it) can't weaken its own verification. Only
-      applies when the base already has the file — a PR that introduces the
-      first config still works. (true/false)
+      Take the settings files (.claimverdict.yaml, .claimverdict.yml, and the old
+      .veridict.* names) from the diff base
+      instead of the checkout, so a PR (or the agent that wrote it) can't weaken
+      its own verification. Covers the checked folder and every folder above it
+      in the repository. Only applies when the base already has a settings file
+      in one of them — a PR that introduces the first one still works.
+      (true/false)
     required: false
     default: "true"
   github-token:
@@ -101,38 +104,43 @@ runs:
         fi
         if [ -n "$base" ]; then
           # Shallow checkouts don't have the base commit — fetch it quietly.
-          git -C "$VD_PATH" rev-parse --quiet --verify "$base^{commit}" >/dev/null 2>&1 \
-            || git -C "$VD_PATH" fetch --quiet --no-tags origin "$base" 2>/dev/null \
-            || true
+          # A PR can delete the folder or turn it into a submodule, so start at
+          # the nearest folder that exists and go on to the repository around it.
+          repo="$VD_PATH"
+          until [ -d "$repo" ]; do repo=$(dirname -- "$repo"); done
+          while [ -n "$repo" ]; do
+            git -C "$repo" rev-parse --quiet --verify "$base^{commit}" >/dev/null 2>&1 \
+              || git -C "$repo" fetch --quiet --no-tags origin "$base" 2>/dev/null \
+              || true
+            repo=$(git -C "$repo" rev-parse --show-superproject-working-tree 2>/dev/null)
+          done
         fi
 
+        pinned=0
         if [ "$VD_PIN_CONFIG" = "true" ] && [ -n "$base" ]; then
           # The PR under verification must not control its own verifier
           # config: when the base has one, it wins over the checkout's copy.
-          # The pre-rename .veridict.* names count too. Once one is pinned, any
-          # other config file is removed from the checkout so the PR can't
-          # outrank the base's copy by adding a higher-priority name.
-          names=".claimverdict.yaml .claimverdict.yml .veridict.yaml .veridict.yml"
-          for f in $names; do
-            if git -C "$VD_PATH" show "$base:$f" > "${RUNNER_TEMP}/vd-base-config" 2>/dev/null; then
-              for other in $names; do rm -f "${VD_PATH:?}/${other:?}"; done
-              cp "${RUNNER_TEMP}/vd-base-config" "$VD_PATH/$f"
-              echo "Pinned $f from the diff base."
-              break
-            fi
-          done
+          pin_log=$(claimverdict pin-config --path "$VD_PATH" --base "$base" 2>&1)
+          pinned=$?
+          [ -n "$pin_log" ] && printf '%s\n' "$pin_log"
         fi
 
         args=()
         [ -n "$base" ] && args+=(--diff-base "$base")
         [ "$VD_STRICT" = "true" ] && args+=(--strict)
 
-        if [ -n "$VD_TRANSCRIPT" ]; then
+        if [ "$pinned" != "0" ]; then
+          # Never go on with the pull request's own settings.
+          rm -f "$json"
+          printf '### ❌ ClaimVerdict did not run: its settings could not be pinned\n\n```\n%s\n```\n' "$pin_log" > "$md"
+          code=1
+        elif [ -n "$VD_TRANSCRIPT" ]; then
           claimverdict check "$VD_TRANSCRIPT" --path "$VD_PATH" --md --json-file "$json" "${args[@]}" > "$md"
+          code=$?
         else
           claimverdict run --path "$VD_PATH" --md --json-file "$json" "${args[@]}" > "$md"
+          code=$?
         fi
-        code=$?
 
         if [ ! -s "$md" ]; then
           echo "### ⚠️ ClaimVerdict could not produce a report (exit $code)" > "$md"
